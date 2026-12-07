@@ -20,6 +20,7 @@ if settings.ADMIN_REQUIRE_2FA:
 urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": {"pages": CorporateSitemap}}, name="sitemap"),
     path("robots.txt", robots_txt),
+    path("stats/", include("stats.urls")),
     # Bare name (not namespaced under admin/accounts) so django-unfold's own
     # login template picks it up automatically for its "Forgotten your
     # password?" link — see venv .../unfold/templates/admin/login.html.

@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "media_hub",
     "farms_hub",
     "enquiries",
+    "stats",
 ]
 
 MIDDLEWARE = [
@@ -89,6 +90,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "corporate.context_processors.site_nav",
                 "corporate.context_processors.admin_idle_timeout",
+                "stats.context_processors.ad_tags",
             ],
         },
     },
@@ -153,6 +155,25 @@ CONTENT_SECURITY_POLICY = {
         "frame-ancestors": ["'none'"],
     },
 }
+
+# Advertising tags (Meta Pixel, Google tag for Google Ads/Analytics). Empty by
+# default: nothing loads and no cookie banner shows. Set an ID in the server's
+# environment and static/js/consent.js asks visitors first, loading the tag
+# only if they accept; the CSP below then allows that tag's domains.
+META_PIXEL_ID = env("META_PIXEL_ID", default="")
+GOOGLE_TAG_ID = env("GOOGLE_TAG_ID", default="")
+_csp = CONTENT_SECURITY_POLICY["DIRECTIVES"]
+_csp["connect-src"] = ["'self'"]
+if META_PIXEL_ID:
+    _csp["script-src"] += ["https://connect.facebook.net"]
+    _csp["img-src"] += ["https://www.facebook.com"]
+    _csp["connect-src"] += ["https://www.facebook.com", "https://connect.facebook.net"]
+if GOOGLE_TAG_ID:
+    _csp["script-src"] += ["https://www.googletagmanager.com"]
+    _csp["img-src"] += ["https://www.googletagmanager.com", "https://*.google-analytics.com", "https://*.g.doubleclick.net", "https://www.google.com", "https://www.google.co.ke"]
+    _csp["connect-src"] += ["https://*.google-analytics.com", "https://*.analytics.google.com", "https://www.googletagmanager.com", "https://*.g.doubleclick.net", "https://www.google.com"]
+    _csp["frame-src"] += ["https://www.googletagmanager.com", "https://td.doubleclick.net"]
+
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_BROWSER_XSS_FILTER = True
@@ -285,6 +306,7 @@ UNFOLD = {
                 "separator": True,
                 "items": [
                     {"title": "Enquiries", "icon": "mail", "link": _reverse_lazy("admin:enquiries_enquiry_changelist")},
+                    {"title": "Visitor stats", "icon": "monitoring", "link": _reverse_lazy("admin:stats_dailycount_changelist")},
                 ],
             },
             {

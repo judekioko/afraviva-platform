@@ -4,6 +4,8 @@ from django.shortcuts import render
 from django.template.loader import render_to_string
 from django_ratelimit.decorators import ratelimit
 
+from stats.views import record_enquiry
+
 from .forms import EnquiryForm
 
 
@@ -18,6 +20,7 @@ def submit_enquiry(request):
             # value for this — it's only used for staff context, but a forged
             # source_page could otherwise spoof where a lead claims to be from.
             enquiry.source_page = request.META.get("HTTP_REFERER", "")[:120]
+            enquiry.came_from = record_enquiry(request, form.cleaned_data.get("came_from"))[:200]
             enquiry.save()
             if settings.ENQUIRY_NOTIFY_TO:
                 send_mail(

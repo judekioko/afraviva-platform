@@ -1,0 +1,101 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<style>
+  .sx{ max-width: 1100px; font-size: 14px; }
+  .sx h2{ font-size: 16px; font-weight: 600; margin: 28px 0 10px; }
+  .sx .sx-note{ opacity: .7; font-size: 13px; margin: 4px 0 0; }
+  .sx .sx-filters{ display:flex; flex-wrap:wrap; gap:8px; margin: 14px 0 6px; }
+  .sx .sx-filters a{ padding: 5px 12px; border: 1px solid rgba(127,127,127,.35); border-radius: 999px; text-decoration: none; color: inherit; }
+  .sx .sx-filters a.on{ background: #2C4A3B; border-color: #2C4A3B; color: #FBF9F2; }
+  .sx .sx-cards{ display:grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr)); gap: 12px; margin-top: 14px; }
+  .sx .sx-card{ border: 1px solid rgba(127,127,127,.3); border-radius: 8px; padding: 14px 16px; }
+  .sx .sx-num{ font-size: 28px; font-weight: 600; }
+  .sx .sx-label{ font-size: 12px; text-transform: uppercase; letter-spacing: .05em; opacity: .7; }
+  .sx table{ width: 100%; border-collapse: collapse; }
+  .sx th, .sx td{ text-align: left; padding: 7px 10px; border-bottom: 1px solid rgba(127,127,127,.2); }
+  .sx th{ font-size: 12px; text-transform: uppercase; letter-spacing: .04em; opacity: .7; font-weight: 600; }
+  .sx td.n, .sx th.n{ text-align: right; font-variant-numeric: tabular-nums; }
+  .sx .sx-bar{ height: 8px; background: #B98A46; border-radius: 4px; min-width: 2px; }
+  .sx .sx-grid{ display:grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 900px){ .sx .sx-grid{ grid-template-columns: 1fr; } }
+  .sx .sx-empty{ opacity: .6; padding: 10px 0; }
+</style>
+
+<div class="sx">
+  <p class="sx-note">Anonymous counts only: no cookies, no IP addresses, nothing that identifies a visitor. A <b>visit</b> is the first page someone opens when they arrive from another site, an ad, or by typing the address. <b>Leads</b> are enquiry forms sent plus WhatsApp enquiries. {{ start|date:"j M Y" }} – {{ today|date:"j M Y" }}.</p>
+
+  <div class="sx-filters">
+    {% for p in periods %}<a href="?days={{ p }}&site={{ site }}" class="{% if p == days %}on{% endif %}">Last {{ p }} days</a>{% endfor %}
+  </div>
+  <div class="sx-filters">
+    <a href="?days={{ days }}" class="{% if not site %}on{% endif %}">All sites</a>
+    {% for s in sites %}<a href="?days={{ days }}&site={{ s }}" class="{% if s == site %}on{% endif %}">{{ s }}</a>{% endfor %}
+  </div>
+
+  <div class="sx-cards">
+    <div class="sx-card"><div class="sx-num">{{ totals.visits }}</div><div class="sx-label">Visits</div></div>
+    <div class="sx-card"><div class="sx-num">{{ totals.views }}</div><div class="sx-label">Page views</div></div>
+    <div class="sx-card"><div class="sx-num">{{ totals.enquiries }}</div><div class="sx-label">Enquiry forms</div></div>
+    <div class="sx-card"><div class="sx-num">{{ totals.whatsapp }}</div><div class="sx-label">WhatsApp enquiries</div></div>
+  </div>
+
+  {% if sites_table %}
+  <h2>By site</h2>
+  <table>
+    <tr><th>Site</th><th class="n">Visits</th><th class="n">Page views</th><th class="n">Leads</th><th class="n">Lead rate</th></tr>
+    {% for r in sites_table %}<tr><td><a href="?days={{ days }}&site={{ r.site }}">{{ r.site }}</a></td><td class="n">{{ r.visits }}</td><td class="n">{{ r.views }}</td><td class="n">{{ r.leads }}</td><td class="n">{{ r.rate }}</td></tr>{% endfor %}
+  </table>
+  {% endif %}
+
+  <div class="sx-grid">
+    <div>
+      <h2>Where visitors come from</h2>
+      {% if sources %}
+      <table>
+        <tr><th>Source</th><th class="n">Visits</th><th class="n">Leads</th><th class="n">Lead rate</th></tr>
+        {% for r in sources %}<tr><td>{{ r.source|default:"direct" }}</td><td class="n">{{ r.visits }}</td><td class="n">{{ r.leads }}</td><td class="n">{{ r.rate }}</td></tr>{% endfor %}
+      </table>
+      {% else %}<p class="sx-empty">No visits yet in this period.</p>{% endif %}
+    </div>
+    <div>
+      <h2>Ad campaigns</h2>
+      {% if campaigns %}
+      <table>
+        <tr><th>Campaign</th><th class="n">Visits</th><th class="n">Leads</th><th class="n">Lead rate</th></tr>
+        {% for r in campaigns %}<tr><td>{{ r.campaign }}<br><span class="sx-note">{{ r.source }}{% if r.medium %} / {{ r.medium }}{% endif %}</span></td><td class="n">{{ r.visits }}</td><td class="n">{{ r.leads }}</td><td class="n">{{ r.rate }}</td></tr>{% endfor %}
+      </table>
+      {% else %}<p class="sx-empty">No campaign visits yet. Ad links tagged with <code>utm_campaign</code> show up here.</p>{% endif %}
+    </div>
+  </div>
+
+  <h2>Top pages</h2>
+  {% if pages %}
+  <table>
+    <tr><th>Page</th><th class="n">Page views</th><th class="n">Visits started here</th><th class="n">Leads</th></tr>
+    {% for r in pages %}<tr><td>{% if not site %}<span class="sx-note">{{ r.site }}</span> {% endif %}{{ r.path }}</td><td class="n">{{ r.views }}</td><td class="n">{{ r.visits }}</td><td class="n">{{ r.leads }}</td></tr>{% endfor %}
+  </table>
+  {% else %}<p class="sx-empty">No page views yet in this period.</p>{% endif %}
+
+  <div class="sx-grid">
+    <div>
+      <h2>Phone or computer</h2>
+      {% if devices %}
+      <table>
+        <tr><th>Device</th><th class="n">Visits</th><th class="n">Leads</th><th class="n">Lead rate</th></tr>
+        {% for r in devices %}<tr><td>{{ r.device|default:"unknown"|capfirst }}</td><td class="n">{{ r.visits }}</td><td class="n">{{ r.leads }}</td><td class="n">{{ r.rate }}</td></tr>{% endfor %}
+      </table>
+      {% else %}<p class="sx-empty">No visits yet in this period.</p>{% endif %}
+    </div>
+    <div>
+      <h2>Day by day</h2>
+      <table>
+        <tr><th>Day</th><th>Visits</th><th class="n"></th><th class="n">Views</th><th class="n">Leads</th></tr>
+        {% for r in daily|slice:":90" %}<tr><td>{{ r.day|date:"D j M" }}</td><td style="width:40%"><div class="sx-bar" style="width:{{ r.pct }}%"></div></td><td class="n">{{ r.visits }}</td><td class="n">{{ r.views }}</td><td class="n">{{ r.leads }}</td></tr>{% endfor %}
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

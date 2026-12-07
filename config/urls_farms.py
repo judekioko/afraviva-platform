@@ -13,6 +13,7 @@ from farms_hub.sitemaps import FarmsSitemap
 urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": {"posts": FarmsSitemap}}, name="sitemap"),
     path("robots.txt", robots_txt),
+    path("stats/", include("stats.urls")),
     path("", include("farms_hub.urls")),
 ]
 

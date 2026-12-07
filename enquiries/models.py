@@ -12,6 +12,10 @@ class Enquiry(models.Model):
     email = models.EmailField()
     phone = models.CharField(max_length=30, blank=True)
     source_page = models.CharField(max_length=120, blank=True)
+    came_from = models.CharField(
+        max_length=200, blank=True,
+        help_text="Where the visitor first came from on this visit, e.g. google, facebook / cpc / diani-launch.",
+    )
     message = models.TextField()
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="new")
     created_at = models.DateTimeField(auto_now_add=True)

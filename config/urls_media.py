@@ -13,6 +13,7 @@ from media_hub.sitemaps import MediaSitemap
 urlpatterns = [
     path("sitemap.xml", sitemap, {"sitemaps": {"posts": MediaSitemap}}, name="sitemap"),
     path("robots.txt", robots_txt),
+    path("stats/", include("stats.urls")),
     path("", include("media_hub.urls")),
 ]
 

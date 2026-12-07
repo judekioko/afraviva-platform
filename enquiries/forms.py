@@ -11,6 +11,10 @@ class EnquiryForm(forms.ModelForm):
         "autocomplete": "off", "tabindex": "-1",
     }))
 
+    # Filled in by static/js/stats.js ("source|medium|campaign"); cleaned
+    # into Enquiry.came_from by the view. Marketing attribution only.
+    came_from = forms.CharField(required=False, max_length=300)
+
     class Meta:
         model = Enquiry
         fields = ["name", "email", "phone", "message"]

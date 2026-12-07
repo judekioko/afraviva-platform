@@ -21,6 +21,8 @@
   <script src="{% static 'vendor/htmx.min.js' %}" defer></script>
   <script src="{% static 'js/app.js' %}" defer></script>
   <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+  <script src="{% static 'js/consent.js' %}" data-meta-pixel="{{ META_PIXEL_ID }}" data-google-tag="{{ GOOGLE_TAG_ID }}" data-privacy-url="{{ PRIVACY_HREF }}" defer></script>
+  <script src="{% static 'js/stats.js' %}" defer></script>
 </head>
 <body class="bg-paper text-ink font-sans">
 
@@ -98,6 +100,7 @@
     <div class="border-t border-white/10 text-center text-xs text-paper/50 py-4 font-mono relative z-10">
       &copy; {% now "Y" %} {{ SITE.copyright_text }}
       · <a href="{{ PRIVACY_HREF }}" class="underline hover:text-gold">Privacy Policy</a>
+      <span data-consent-settings hidden>· <a href="#" class="underline hover:text-gold">Cookie settings</a></span>
     </div>
   </footer>
 </body>
