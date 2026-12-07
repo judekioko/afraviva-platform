@@ -1,0 +1,44 @@
+# Uptime check for all five AfraViva sites, every 15 minutes.
+# If any site is down (or slow to answer), this run fails and GitHub emails
+# the repo owner. While the sites are in maintenance mode on purpose, they
+# answer 503, so expect failure emails then.
+# Notes: GitHub may start scheduled runs a few minutes late, and turns the
+# schedule off after 60 days with no commits to the repo (it emails a warning
+# first; re-enable under Actions → Uptime).
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the sites
+        run: |
+          failed=0
+          check() {
+            url="$1"; want="$2"; text="$3"
+            for attempt in 1 2 3; do
+              body=$(curl -sS -L -m 30 -A "AfraViva-uptime-check" -w '\n%{http_code}' "$url" 2>&1) || true
+              code=$(printf '%s' "$body" | tail -n1)
+              if [ "$code" = "$want" ] && printf '%s' "$body" | grep -qi "$text"; then
+                echo "OK    $code  $url"; return 0
+              fi
+              sleep 20
+            done
+            echo "::error::DOWN  $url answered $code (expected $want with \"$text\")"
+            failed=1
+          }
+          check https://afraviva.com/            200 "AfraViva"
+          check https://afravivamedia.com/       200 "AfraViva"
+          check https://media.afraviva.com/      200 "AfraViva"
+          check https://farms.afraviva.com/      200 "AfraViva"
+          check https://homes.afraviva.com/      200 "Afraviva Homes"
+          exit $failed
