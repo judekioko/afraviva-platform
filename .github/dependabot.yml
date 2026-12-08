@@ -27,6 +27,10 @@ updates:
       # 6.x is a planned upgrade, not a weekly bump.
       - dependency-name: "Django"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # django-unfold 0.111+ needs Python 3.13; the Truehost apps run 3.12.
+      # Remove this once the apps run on Python 3.13 (e.g. the Docker setup).
+      - dependency-name: "django-unfold"
+        versions: [">=0.111"]
 
   # Front-end build tools (Tailwind) and the htmx / Alpine versions. Note: the
   # site serves its own copies in static/vendor/, so an htmx or Alpine update
